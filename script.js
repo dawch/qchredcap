@@ -14,11 +14,14 @@ function processText() {
             var timeDifference = (endTime - startTime) / (1000 * 60); // Convert to minutes
 
             var formattedStartDate = formatDate(startTime);
-            var formattedEndDate = formatDate(endTime);
+
+            var dischargeMatch = inputText.match(/Discharge\s+from\s+PACU\s+(\d{2}\/\d{2}\/\d{2}\s+\d{2}:\d{2}:\d{2})/i);
+            var dischargeTime = dischargeMatch ? parseDateTime(dischargeMatch[1]) : null;
 
             var outputDiv = document.getElementById("output");
-            outputDiv.innerHTML = "Time In PACU: " + formattedStartDate + ", " + startTime.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + "<br>"
-                + "Time Ready for Discharge: " + formattedEndDate + ", " + endTime.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + "<br>"
+            outputDiv.innerHTML = "Time In PACU: " + formatDateTimeRedcap(startTime) + "<br>"
+                + "Time Ready for Discharge: " + formatDateTimeRedcap(endTime) + "<br>"
+                + "Time Discharged from PACU: " + (dischargeTime ? formatDateTimeRedcap(dischargeTime) : "not found") + "<br>"
                 + "Time Difference (minutes): " + timeDifference + "<br>"
                 + "This date is a " + isWeekdayOrWeekend(startTime) + "<br>";
 		document.getElementById("formattedDate").textContent = formattedStartDate;
@@ -104,6 +107,12 @@ function formatDateRedcap(date) {
     var year = date.getFullYear();
     return day + "-" + month + "-" + year;
 };
+
+function formatDateTimeRedcap(date) {
+    var hours = String(date.getHours()).padStart(2, "0");
+    var minutes = String(date.getMinutes()).padStart(2, "0");
+    return formatDateRedcap(date) + " " + hours + ":" + minutes;
+}
 
 
 function generatePostopDates(startDate) {
