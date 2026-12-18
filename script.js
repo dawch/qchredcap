@@ -20,8 +20,8 @@ function processText() {
             var dischargeTime = dischargeMatch ? parseDateTime(dischargeMatch[1]) : null;
 
             var outputDiv = document.getElementById("output");
-            outputDiv.innerHTML = patientHtml + "Time In PACU: " + formatDateTimeRedcap(startTime) + "<br>"
-                + "Time Ready for Discharge: " + formatDateTimeRedcap(endTime) + "<br>"
+            outputDiv.innerHTML = patientHtml + "Time in PACU: " + copyableField("timeInPacu", "Time in PACU", formatDateTimeRedcap(startTime)) + "<br>"
+                + "Time Ready for Discharge: " + copyableField("timeReady", "Time Ready for Discharge", formatDateTimeRedcap(endTime)) + "<br>"
                 + "Time Difference (minutes): " + timeDifference + "<br>"
                 + "(Time Discharged from PACU: " + (dischargeTime ? formatDateTimeRedcap(dischargeTime) : "not found") + ")<br><br>"
                 + "This date is a " + isWeekdayOrWeekend(startTime) + "<br>";
@@ -53,12 +53,17 @@ function patientDetailsHtml(inputText) {
     }
     var name = nameMatch ? nameMatch[1].trim() : "not found";
     var dob = dobMatch
-        ? dobMatch[1].padStart(2, "0") + "-" + dobMatch[2].padStart(2, "0") + "-" + dobMatch[3]
+        ? copyableField("dob", "DOB", dobMatch[1].padStart(2, "0") + "-" + dobMatch[2].padStart(2, "0") + "-" + dobMatch[3])
         : "not found";
-    var urn = urnMatch ? urnMatch[1] : "not found";
+    var urn = urnMatch ? copyableField("urn", "URN", urnMatch[1]) : "not found";
     return "Patient Name: " + name + "<br>"
         + "DOB: " + dob + "<br>"
         + "URN: " + urn + "<br><br>";
+}
+
+function copyableField(id, label, value) {
+    return '<span id="' + id + '">' + value + '</span>'
+        + ' <button onclick="copyElementToClipboard(\'' + id + '\', \'' + label + '\')">Copy</button>';
 }
 
 function copyElementToClipboard(elementId, label) {
