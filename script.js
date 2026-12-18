@@ -5,6 +5,7 @@ function processText() {
     var datetimeRegex = /In\s+PACU\s+(\d{2}\/\d{2}\/\d{2}\s+\d{2}:\d{2}:\d{2})[^0-9]+Ready\s+for\s+Discharge\s+(\d{2}\/\d{2}\/\d{2}\s+\d{2}:\d{2}:\d{2})/i;
 
     var match = inputText.match(datetimeRegex);
+    var patientHtml = patientDetailsHtml(inputText);
 
     if (match) {
         var startTime = parseDateTime(match[1]);
@@ -19,28 +20,45 @@ function processText() {
             var dischargeTime = dischargeMatch ? parseDateTime(dischargeMatch[1]) : null;
 
             var outputDiv = document.getElementById("output");
-            outputDiv.innerHTML = "Time In PACU: " + formatDateTimeRedcap(startTime) + "<br>"
+            outputDiv.innerHTML = patientHtml + "Time In PACU: " + formatDateTimeRedcap(startTime) + "<br>"
                 + "Time Ready for Discharge: " + formatDateTimeRedcap(endTime) + "<br>"
-                + "Time Discharged from PACU: " + (dischargeTime ? formatDateTimeRedcap(dischargeTime) : "not found") + "<br>"
                 + "Time Difference (minutes): " + timeDifference + "<br>"
+                + "(Time Discharged from PACU: " + (dischargeTime ? formatDateTimeRedcap(dischargeTime) : "not found") + ")<br><br>"
                 + "This date is a " + isWeekdayOrWeekend(startTime) + "<br>";
 		document.getElementById("formattedDate").textContent = formattedStartDate;
 		document.getElementById("redcapDate").textContent = formatDateRedcap(startTime);
 		generatePostopDates(startTime);
         } else {
             var outputDiv = document.getElementById("output");
-            outputDiv.innerHTML = '<span style="color: red; font-weight: bold;">⚠ Invalid date/time format.</span>';
+            outputDiv.innerHTML = patientHtml + '<span style="color: red; font-weight: bold;">⚠ Invalid date/time format.</span>';
             document.getElementById("formattedDate").textContent = "";
             document.getElementById("redcapDate").textContent = "";
             document.getElementById("postopDates").innerHTML = "";
         }
     } else {
         var outputDiv = document.getElementById("output");
-        outputDiv.innerHTML = '<span style="color: red; font-weight: bold;">⚠ Times not found or not in the expected format.</span>';
+        outputDiv.innerHTML = patientHtml + '<span style="color: red; font-weight: bold;">⚠ Times not found or not in the expected format.</span>';
         document.getElementById("formattedDate").textContent = "";
         document.getElementById("redcapDate").textContent = "";
         document.getElementById("postopDates").innerHTML = "";
     }
+}
+
+function patientDetailsHtml(inputText) {
+    var nameMatch = inputText.match(/Pt\.\s*Name:[^\S\r\n]*([^\r\n]*)/i);
+    var dobMatch = inputText.match(/D\.O\.B\.[^:]*:\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
+    var urnMatch = inputText.match(/Med\s+Rec\s*#:\s*(\S+)/i);
+    if (!nameMatch && !dobMatch && !urnMatch) {
+        return "";
+    }
+    var name = nameMatch ? nameMatch[1].trim() : "not found";
+    var dob = dobMatch
+        ? dobMatch[1].padStart(2, "0") + "-" + dobMatch[2].padStart(2, "0") + "-" + dobMatch[3]
+        : "not found";
+    var urn = urnMatch ? urnMatch[1] : "not found";
+    return "Patient Name: " + name + "<br>"
+        + "DOB: " + dob + "<br>"
+        + "URN: " + urn + "<br><br>";
 }
 
 function copyElementToClipboard(elementId, label) {
